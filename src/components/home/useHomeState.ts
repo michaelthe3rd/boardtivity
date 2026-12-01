@@ -1008,6 +1008,20 @@ export function useHomeState() {
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [inPageFullscreen]);
 
+  // iPadOS draws a soft shade behind the status bar, tinted with the page's background color.
+  // Over the board that reads as a dark blurred strip, so match the page background to the
+  // board while it fills the window.
+  useEffect(() => {
+    if (!inPageFullscreen) return;
+    const board = boardContainerRef.current;
+    if (!board) return;
+    const color = getComputedStyle(board).backgroundColor;
+    const targets = [document.documentElement, document.body];
+    const prev = targets.map(el => el.style.backgroundColor);
+    targets.forEach(el => { el.style.backgroundColor = color; });
+    return () => { targets.forEach((el, i) => { el.style.backgroundColor = prev[i]; }); };
+  }, [inPageFullscreen, boardTheme, theme]);
+
   function enterInPageFullscreen() { setInPageFullscreen(true); setIsFullscreen(true); }
   function exitInPageFullscreen() { setInPageFullscreen(false); setIsFullscreen(false); }
 
